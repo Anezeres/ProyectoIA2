@@ -25,6 +25,7 @@ global label_jugador_2
 
 puntos_jugador = 0
 puntos_maquina = 0
+gema = None
 
 
 
@@ -83,7 +84,7 @@ def generarVentana(mapaRecibido):
     
 
     ventanaIniciarJuego()
-    #ventana.bind("<Motion>", imprimirCordenada)
+    ventana.bind("<Motion>", hoverHandler)
     ventana.bind("<Button-1>", imprimirCordenada)
     
     
@@ -245,6 +246,26 @@ def dibujarCursor(fila, columna, imagen):
         print("No se puede mover aquí")
 
 
+def hoverHandler(event):
+    global juegoIniciado, sprites, gema, lienzo
+    if not juegoIniciado:
+        if gema:
+            lienzo.itemconfig(gema, state='hidden')
+        return
+    x = event.x
+    y = event.y
+    fila = int((y / 512) * 8)
+    columna = int((x / 512) * 8)
+    if 0 <= fila < 8 and 0 <= columna < 8 and esMovimientoPosible((fila, columna)):
+        posX = columna * 64
+        posY = fila * 64
+        lienzo.coords(gema, posX, posY)
+        lienzo.itemconfig(gema, image=sprites[5])
+        lienzo.lift(gema)
+        lienzo.itemconfig(gema, state='normal')
+    elif gema:
+        lienzo.itemconfig(gema, state='hidden')
+
 def agregarObjetoLista(fila,columna,objeto):
     global listaObjetos
 
@@ -295,6 +316,10 @@ def crearSprites():
     sprites.append(coinSuper)
 
     return sprites 
+
+def iniciarGema():
+    global gema, lienzo, sprites
+    gema = lienzo.create_image(0, 0, anchor=tk.NW, image=sprites[5], state='hidden')
 
 def moverGema(xNueva, yNueva):
     global lienzo
@@ -396,6 +421,7 @@ def generarMovimientosAmplitud():
     juegoIniciado = True
     destruirBotones()
     sprites = crearSprites()
+    iniciarGema()
     dibujarSprites(sprites)
 
     variables = input("Pido el Input: \n")
@@ -418,6 +444,7 @@ def nivel_intermedio():
     juegoIniciado = True
     destruirBotones()
     sprites = crearSprites()
+    iniciarGema()
     dibujarSprites(sprites)
 
     variables = input("Pido el Input: \n")
@@ -433,6 +460,7 @@ def nivel_avanzado():
     juegoIniciado = True
     destruirBotones()
     sprites = crearSprites()
+    iniciarGema()
     dibujarSprites(sprites)
 
     variables = input("Pido el Input: \n")
